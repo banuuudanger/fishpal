@@ -5,14 +5,24 @@
 
 #include "esp_camera.h"
 #include <WiFi.h>
+#include <WiFiMulti.h>
 #include <WebServer.h>
 #include <FirebaseESP32.h>
 
 // ============================
 // WiFi Configuration
 // ============================
-const char* ssid = "bomas coffee";
-const char* password = "belidulugaksih";
+const char* ssid1       = "saluran bansos";
+const char* password1   = "gajiguruhonorer";
+const char* ssid2       = "CosmicLemonade-7B2";
+const char* password2   = "T3@l!ghT#Waffle$42";
+const char* ssid3       = "Nebula_Tango_894";
+const char* password3   = "F0x$Jump*Quartz%9P";
+const char* ssid4       = "bomas coffee";
+const char* password4   = "belidulugaksih";
+
+WiFiMulti wifiMulti;
+const uint32_t connectTimeoutMs = 10000;
 
 // ============================
 // Firebase Realtime Database (using FirebaseESP32, same style as code-banu.ino)
@@ -392,13 +402,19 @@ void setup() {
   Serial.println("   Better image quality (320x240 or 640x480)");
   Serial.println("══════════════════════════════════════════════\n");
   
-  // Connect WiFi
-  Serial.println("[1] Connecting to WiFi...");
-  WiFi.begin(ssid, password);
+  // Connect WiFi via WiFiMulti (tries strongest known network)
+  Serial.println("[1] Connecting to WiFi (multi)...");
+  WiFi.mode(WIFI_STA);
   WiFi.setSleep(false);  // Keep WiFi active
-  
+
+  wifiMulti.addAP(ssid1, password1);
+  wifiMulti.addAP(ssid2, password2);
+  wifiMulti.addAP(ssid3, password3);
+  wifiMulti.addAP(ssid4, password4);
+  wifiMulti.addAP("Iphone Aji", "12345678");
+
   int attempts = 0;
-  while (WiFi.status() != WL_CONNECTED && attempts < 25) {
+  while (wifiMulti.run(connectTimeoutMs) != WL_CONNECTED && attempts < 25) {
     delay(500);
     Serial.print(".");
     digitalWrite(33, !digitalRead(33));  // Blink LED
@@ -465,6 +481,11 @@ void setup() {
 }
 
 void loop() {
+  // Keep WiFi connected when in STA mode
+  if (WiFi.getMode() != WIFI_AP && wifiMulti.run(connectTimeoutMs) != WL_CONNECTED) {
+    Serial.println("WiFi not connected, retrying...");
+  }
+
   server.handleClient();
   
   // Slow LED blink to show it's alive

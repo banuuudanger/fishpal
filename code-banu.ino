@@ -1,4 +1,5 @@
 #include <WiFi.h>
+#include <WiFiMulti.h>
 #include <WebServer.h>
 #include <ESP32Servo.h>
 #include <OneWire.h>
@@ -8,8 +9,16 @@
 // =====================================================
 // Konfigurasi WiFi
 // =====================================================
-const char* ssid     = "saluran bansos";
-const char* password = "gajiguruhonorer";
+const char* ssid1       = "saluran bansos";
+const char* password1   = "gajiguruhonorer";
+const char* ssid2       = "CosmicLemonade-7B2";
+const char* password2   = "T3@l!ghT#Waffle$42";
+const char* ssid3       = "Nebula_Tango_894";
+const char* password3   = "F0x$Jump*Quartz%9P";
+const char* ssid4       = "bomas coffee";
+const char* password4   = "belidulugaksih";
+WiFiMulti wifiMulti;
+const uint32_t connectTimeoutMs = 10000;
 
 // =====================================================
 // Konfigurasi Firebase
@@ -226,9 +235,15 @@ void setup() {
   digitalWrite(PIN_PUMP, HIGH);  
   setPumpState(0);
 
-  WiFi.begin(ssid, password);
+  WiFi.mode(WIFI_STA);
+  wifiMulti.addAP(ssid1, password1);
+  wifiMulti.addAP(ssid2, password2);
+  wifiMulti.addAP(ssid3, password3);
+  wifiMulti.addAP(ssid4, password4);
+  wifiMulti.addAP("Iphone Aji", "12345678");
+
   Serial.print("Connecting to WiFi");
-  while (WiFi.status() != WL_CONNECTED) {
+  while (wifiMulti.run(connectTimeoutMs) != WL_CONNECTED) {
     delay(500);
     Serial.print(".");
   }
@@ -259,6 +274,11 @@ void setup() {
 // =====================================================
 void loop() {
   server.handleClient();
+
+  // Keep WiFi connected across preferred networks
+  if (wifiMulti.run(connectTimeoutMs) != WL_CONNECTED) {
+    Serial.println("WiFi not connected, retrying...");
+  }
 
   // Kontrol manual via Serial (opsional)
   if (Serial.available()) {
